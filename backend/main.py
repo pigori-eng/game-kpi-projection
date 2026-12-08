@@ -1226,8 +1226,19 @@ def calculate_revenue(dau: List[float], pr: List[float], arppu: List[float],
     
     return revenue
 
-# OpenAI AI Integration
-CURRENT_MODEL = "gpt-4o"
+# OpenAI AI Integration — V15.0: 모델은 환경변수로 설정 (기본 gpt-6.2-sol, 추론 강도 medium)
+# AI는 해설·보고서 작성만 담당. 수치 계산은 결정론적 엔진이 수행하며 API 실패와 무관하게 동작.
+CURRENT_MODEL = os.getenv("OPENAI_MODEL", "gpt-6.2-sol")
+REASONING_EFFORT = os.getenv("OPENAI_REASONING_EFFORT", "medium")  # gpt-6.2-sol은 'none' 미지원
+
+def build_openai_payload(prompt: str, model: str = None) -> dict:
+    model = model or CURRENT_MODEL
+    msgs = [{"role": "system", "content": "You are a game industry expert analyst."},
+            {"role": "user", "content": prompt}]
+    if model.startswith(("gpt-4o", "gpt-4-", "gpt-3.5")):  # 구형 모델 호환
+        return {"model": model, "max_tokens": 2000, "messages": msgs}
+    effort = REASONING_EFFORT if REASONING_EFFORT in ("low", "medium", "high", "xhigh") else "medium"
+    return {"model": model, "max_completion_tokens": 4000, "reasoning_effort": effort, "messages": msgs}
 
 async def get_ai_insight(prompt: str) -> tuple:
     """Call OpenAI API for AI insights with Mock Fallback
@@ -1245,14 +1256,7 @@ async def get_ai_insight(prompt: str) -> tuple:
                     "Authorization": f"Bearer {OPENAI_API_KEY}",
                     "Content-Type": "application/json"
                 },
-                json={
-                    "model": CURRENT_MODEL,
-                    "max_tokens": 2000,
-                    "messages": [
-                        {"role": "system", "content": "You are a game industry expert analyst."},
-                        {"role": "user", "content": prompt}
-                    ]
-                }
+                json=build_openai_payload(prompt)
             )
             
             response.raise_for_status()
@@ -1487,11 +1491,98 @@ UA&브랜딩 마케터, 퍼블리싱, 데이터 사이언스, 라이브 서비�
 async def root():
     return {"message": "Game KPI Projection API", "version": "2.0.0", "ai_enabled": bool(OPENAI_API_KEY)}
 
+# ═════════════════ V15.0 Phase 0~3 ═════════════════
+import taxonomy as TXN
+import benchmark_manager as BMGR
+import benchmark_panel as BPNL
+import projection_orchestrator as ORCH
+
+
+@app.get("/api/v15/taxonomy")
+async def v15_taxonomy():
+    return TXN.taxonomy_payload()
+
+
+@app.get("/api/v15/benchmark/datasets")
+async def v15_datasets():
+    return sanitize_for_json(BMGR.list_datasets())
+
+
+@app.post("/api/v15/benchmark/upload")
+async def v15_upload(file: UploadFile = File(...)):
+    """원본 등록 → 정제 → 검증까지 자동. 공식 패널 반영(승인)은 별도 단계."""
+    import tempfile
+    suffix = os.path.splitext(file.filename)[1] or ".xlsx"
+    with tempfile.TemporaryDirectory() as td:
+        path = os.path.join(td, file.filename)
+        with open(path, "wb") as f:
+            f.write(await file.read())
+        d = BMGR.register_raw(path)
+    if d["status"] == "raw":
+        d = BMGR.stage(d["dataset_id"])
+        if d["status"] == "staging":
+            d = BMGR.validate(d["dataset_id"])
+    return sanitize_for_json(d)
+
+
+@app.post("/api/v15/benchmark/approve")
+async def v15_approve(body: Dict[str, Any]):
+    try:
+        return sanitize_for_json(BMGR.approve(body["dataset_ids"], body.get("approver", "user"), body.get("note", "")))
+    except (KeyError, ValueError) as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@app.get("/api/v15/benchmark/panel")
+async def v15_panel(version: Optional[str] = None):
+    p = BMGR.load_panel(version)
+    if not p:
+        raise HTTPException(status_code=404, detail="승인된 벤치마크 패널이 없음")
+    return sanitize_for_json(p)
+
+
+@app.post("/api/v15/benchmark/recommend")
+async def v15_recommend(body: Dict[str, Any]):
+    """조건 기반 매칭 → 플랫폼별 성과 등급 → 선택 등급 게임의 일관된 지표 세트 + 출처."""
+    panel = BMGR.load_panel(body.get("panel_version"))
+    if not panel:
+        raise HTTPException(status_code=404, detail="승인된 벤치마크 패널이 없음 — Benchmark Manager에서 승인 필요")
+    tier = body.get("tier", "best")
+    plats = body.get("platforms", ["PC"])
+    mt = BPNL.match(panel, body.get("genre_major", "Shooter"), body.get("sub_genres", []), plats, body.get("regions", []))
+    out = {"panel_version": panel["version"], "match": mt, "tier": tier, "platforms": {}}
+    overrides = body.get("benchmark_games", {})
+    recs = {}
+    for p in plats:
+        t = BPNL.tiers(panel, mt["games"], p, body.get("mobile_scope", "6MKT") if p == "Mobile" else None)
+        game = overrides.get(p) or t["pick"].get(tier)
+        rec = BPNL.recommend(panel, p, game, body.get("mobile_scope", "6MKT")) if game else {"metrics": {}, "missing": [f"{tier} 등급 게임 없음"]}
+        tier_d1 = {}
+        for tn in ("best", "normal", "worst"):
+            g2 = t["pick"].get(tn)
+            r2 = BPNL.recommend(panel, p, g2, body.get("mobile_scope", "6MKT")) if g2 else None
+            tier_d1[tn] = {"game": g2, "d1": ((r2 or {}).get("metrics", {}).get("ret_d1") or {}).get("value")}
+        out["platforms"][p] = {"tiers": t, "selected_game": game, "selection": "manual" if overrides.get(p) else "tier",
+                               "recommendation": rec, "tier_d1": tier_d1}
+        recs[p] = rec
+    out["engine_inputs"] = BPNL.engine_inputs_from_recommendation(recs)
+    return sanitize_for_json(out)
+
+
+@app.post("/api/v15/projection")
+async def v15_projection(body: Dict[str, Any]):
+    try:
+        return sanitize_for_json(await ORCH.run(body, calculate_projection, ProjectionInput))
+    except (KeyError, ValueError) as e:
+        raise HTTPException(status_code=422, detail=f"입력 오류: {e}")
+
+
 @app.get("/api/health")
 async def health():
     """배포 자가진단 — 신규 모듈 로드 확인 (출력 안 될 때 최우선 확인)"""
     mods = {}
-    for name in ["contracts", "external_evidence", "product_timeline", "product_3y", "arpdau_engine", "v14_engines"]:
+    for name in ["contracts", "external_evidence", "product_timeline", "product_3y", "arpdau_engine", "v14_engines",
+                 "taxonomy", "benchmark_manager", "benchmark_panel", "projection_orchestrator"]:
         try:
             __import__(name); mods[name] = "loaded"
         except Exception as e:
@@ -1500,8 +1591,8 @@ async def health():
     data_ok = {f: _os.path.exists(_os.path.join(DATA_DIR, f)) for f in
                ["raw_game_data.json", "internal_priors.json", "external_evidence.json"]}
     return {"status": "ok" if all(v == "loaded" for v in mods.values()) else "MODULE_MISSING",
-            "version": "v14.0.2", "modules": mods, "data_files": data_ok,
-            "hint": "MODULE_MISSING이면 backend 폴더 전체(신규 .py 6개)가 배포됐는지 확인"}
+            "version": "v15.0.0", "ai_model": CURRENT_MODEL, "benchmark_panel": (BMGR._load_registry().get("current_panel") if "BMGR" in globals() else None), "modules": mods, "data_files": data_ok,
+            "hint": "MODULE_MISSING이면 backend 폴더 전체와 data/benchmark(패널)가 배포됐는지 확인"}
 
 @app.get("/api/games")
 async def get_available_games():

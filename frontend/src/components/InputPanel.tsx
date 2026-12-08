@@ -1,4 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { bmToLegacy, legacyGenre, legacyRegionKeys, tierD1 } from './UnifiedSetup';
+import type { UnifiedProfile } from './UnifiedSetup';
 import { TrendingUp, Users, DollarSign, ChevronDown, ChevronUp, HelpCircle, Building, Gamepad2, Info, Sliders, AlertTriangle, Wifi, WifiOff } from 'lucide-react';
 import type { ProjectionInput, GameListResponse, LiveOpsIntensity, ARPPUUnit, GenreGuideline } from '../types';
 import { getGamesMetadata, getAIStatus } from '../utils/api';
@@ -83,6 +85,7 @@ interface InputPanelProps {
   games: GameListResponse;
   input: ProjectionInput;
   setInput: React.Dispatch<React.SetStateAction<ProjectionInput>>;
+  unified?: UnifiedProfile | null;  // V15: 통합 화면 공통 단계(01~04) 선택값
 }
 
 interface GameMetadata {
@@ -204,7 +207,10 @@ const RegressionResultTable: React.FC<{ selectedGames: string[]; d1Retention: { 
   );
 };
 
-const InputPanel: React.FC<InputPanelProps> = ({ games, input, setInput }) => {
+const tierD1Usable = (t: { best?: number; normal?: number; worst?: number } | null) =>
+  !!(t && t.best && t.normal && t.worst && t.best >= t.normal && t.normal >= t.worst);
+
+const InputPanel: React.FC<InputPanelProps> = ({ games, input, setInput, unified }) => {
   const [activeSection, setActiveSection] = useState<'basic' | 'sample' | 'retention' | 'nru' | 'revenue' | 'mkt-calc' | 'seasonality' | null>('basic');
   const [gameMetadata, setGameMetadata] = useState<Record<string, GameMetadata>>({});
   const [nruAutoCalc, setNruAutoCalc] = useState(false);
@@ -228,6 +234,24 @@ const InputPanel: React.FC<InputPanelProps> = ({ games, input, setInput }) => {
     bmType: 'Midcore'   // BM 모델 타입
   });
   const [useAIRecommend, setUseAIRecommend] = useState(false);
+  // V15: 통합 화면 공통 단계 → 기존 프리셋 로직에 그대로 전달 (계산식 불변)
+  const appliedUnified = useRef<string>('');
+  useEffect(() => {
+    if (!unified) return;
+    const key = JSON.stringify([unified.genreMajor, unified.subGenres, unified.platforms, unified.regions, unified.bmAccess, unified.bmItems,
+      unified.d1Applied, unified.rec?.platforms?.[unified.platforms[0]?.platform]?.tier_d1]);
+    if (appliedUnified.current === key) return;
+    appliedUnified.current = key;
+    const base = { ...projectInfo, platforms: unified.platforms.map(p => p.platform), regions: legacyRegionKeys(unified),
+                   bmType: bmToLegacy(unified.bmAccess, unified.bmItems).bm_type, qualityScore: 'B' };
+    handleProjectInfoChange('genre', legacyGenre(unified), base);
+    setSeasonalityRegions(legacyRegionKeys(unified).filter(r => ['korea', 'china', 'japan', 'global'].includes(r)));
+    const t = tierD1(unified);
+    // 세 등급의 D1이 모두 관측되고 Best ≥ Normal ≥ Worst일 때만 적용 (일부만 채우면 순서가 뒤집힐 수 있음)
+    if (unified.d1Applied && tierD1Usable(t)) {
+      setInput(prev => ({ ...prev, retention: { ...prev.retention, target_d1_retention: { best: t!.best!, normal: t!.normal!, worst: t!.worst! } } }));
+    }
+  }, [unified]);  // eslint-disable-line
   const [useBenchmark, setUseBenchmark] = useState(false);
   // 블렌딩 가중치 (내부 표본 vs 시장 벤치마크)
   const [blendingWeight, setBlendingWeight] = useState(0.7);
@@ -352,8 +376,8 @@ const InputPanel: React.FC<InputPanelProps> = ({ games, input, setInput }) => {
   // ============================================
   // V9.6: 장르/플랫폼 변경 핸들러 (Preset + NRU 즉시 재계산)
   // ============================================
-  const handleProjectInfoChange = (field: string, value: string | string[]) => {
-    const newProjectInfo = { ...projectInfo, [field]: value };
+  const handleProjectInfoChange = (field: string, value: string | string[], base?: typeof projectInfo) => {
+    const newProjectInfo = { ...(base || projectInfo), [field]: value };
     setProjectInfo(newProjectInfo);
     
     // 장르, BM Type, 플랫폼 변경 시 전체 권장값 자동 적용
@@ -733,8 +757,16 @@ const InputPanel: React.FC<InputPanelProps> = ({ games, input, setInput }) => {
                 </div>
               </div>
             </GuideBox>
-            {/* 프로젝트 정보 입력 */}
-            <div className="border border-gray-300 rounded-lg overflow-hidden">
+            {/* 프로젝트 정보 입력 — V15: 통합 화면에서는 상단 01~03단계가 대체 */}
+            {unified && (
+              <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg text-xs text-indigo-800">
+                장르·플랫폼·지역·BM은 상단 <b>01~03단계</b> 선택값이 적용됩니다 (장르 프리셋: {legacyGenre(unified)} · BM: {bmToLegacy(unified.bmAccess, unified.bmItems).bm_type}).
+                품질 등급 입력은 V15에서 삭제되었습니다 (중립 ×1.0 고정 — 실제 테스트 결과는 실측 입력 기능으로 반영).
+                {unified.d1Applied && (tierD1Usable(tierD1(unified))
+                  ? <> D1 리텐션 Best/Normal/Worst에 <b>비교작 성과 등급의 관측 D1</b>이 적용됩니다 <span className="text-red-500">☆</span>.</>
+                  : <> 세 등급의 D1이 모두 관측되지 않아(또는 순서가 맞지 않아) <b>기존 장르 프리셋 D1을 유지</b>합니다.</>)}
+              </div>)}
+            {!unified && <div className="border border-gray-300 rounded-lg overflow-hidden">
               <div className="bg-gray-100 px-3 py-2 border-b font-medium text-sm flex items-center gap-2">
                 <span>1️⃣ 프로젝트 정보 입력</span>
                 <span className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">장르/플랫폼/지역</span>
@@ -873,10 +905,10 @@ const InputPanel: React.FC<InputPanelProps> = ({ games, input, setInput }) => {
                   </div>
                 </div>
               </div>
-            </div>
+            </div>}
 
-            {/* AI 추천 옵션 */}
-            <div className="flex items-center gap-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
+            {/* AI 추천 옵션 — V15: 통합 화면에서는 04단계 데이터 기반 추천이 대체 */}
+            {!unified && <div className="flex items-center gap-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input 
                   type="checkbox" 
@@ -895,7 +927,7 @@ const InputPanel: React.FC<InputPanelProps> = ({ games, input, setInput }) => {
                 />
                 <span className="text-sm font-medium text-purple-800">📊 시장 벤치마크 활용</span>
               </label>
-            </div>
+            </div>}
 
             {/* AI 추천 결과 */}
             {useAIRecommend && projectInfo.genre && (
@@ -1796,8 +1828,8 @@ const InputPanel: React.FC<InputPanelProps> = ({ games, input, setInput }) => {
                   </div>
                 </div>
 
-                {/* 2-Stage Retention */}
-                <div className="border border-indigo-200 rounded-lg overflow-hidden">
+                {/* 2-Stage Retention — V15: 화면에서 제거 (계산 로직·상태는 보존, 기본값 유지) */}
+                {!unified && <div className="border border-indigo-200 rounded-lg overflow-hidden">
                   <div className="bg-indigo-100 px-3 py-2 border-b font-medium text-sm text-indigo-800 flex items-center justify-between">
                     <span>📈 2-Stage Retention</span>
                     <span className="text-xs bg-indigo-200 px-2 py-0.5 rounded">고급</span>
@@ -1825,7 +1857,7 @@ const InputPanel: React.FC<InputPanelProps> = ({ games, input, setInput }) => {
                       </div>
                     )}
                   </div>
-                </div>
+                </div>}
               </div>
 
               {/* 오른쪽: 계절성 & ARPPU 단위 */}
@@ -1892,8 +1924,8 @@ const InputPanel: React.FC<InputPanelProps> = ({ games, input, setInput }) => {
                   </div>
                 </div>
 
-                {/* ARPPU 단위 */}
-                <div className="border border-amber-200 rounded-lg overflow-hidden">
+                {/* ARPPU 단위 — V15: 고급 옵션의 중복 설정 제거. 단위는 ARPPU 입력란 옆에서 선택 */}
+                {!unified && <div className="border border-amber-200 rounded-lg overflow-hidden">
                   <div className="bg-amber-100 px-3 py-2 border-b font-medium text-sm text-amber-800">
                     💰 ARPPU 단위 설정
                   </div>
@@ -1926,7 +1958,7 @@ const InputPanel: React.FC<InputPanelProps> = ({ games, input, setInput }) => {
                       * 입력한 ARPPU가 월간인지 일간인지 선택하세요. 잘못된 단위 선택 시 매출이 30배 차이날 수 있습니다.
                     </p>
                   </div>
-                </div>
+                </div>}
 
                 {/* 장르별 권장 범위 표시 */}
                 {projectInfo.genre && GENRE_GUIDELINES[projectInfo.genre] && (

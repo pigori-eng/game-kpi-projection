@@ -423,6 +423,9 @@ async def _run_pipeline(payload: Dict, project_fn: Callable, ProjectionInput,
             _rmults.append(rm); _mmults.append(mm)
             _rev0 = combined["product_revenue"][t]
             combined["unique_account_dau"][t] = _u[t] * rm
+            for _pser in combined.get("platform_dau", {}).values():  # V15.0: 플랫폼 DAU에도 동일 잔존 배수 (Unique ≤ Σplatform 보장)
+                if t < len(_pser):
+                    _pser[t] = _pser[t] * rm
             combined["product_revenue"][t] = _rev0 * rm * mm
             _gross_delta += _rev0 * (rm * mm - 1)
         mode_synergy_effect = {
@@ -491,6 +494,13 @@ async def _run_pipeline(payload: Dict, project_fn: Callable, ProjectionInput,
             "tail_share_revenue": round(tr / (vr + tr), 4) if (vr + tr) > 0 else 0.0,
         })
     total_gross = float(sum(product_rev))
+    # V15.0 결함 수정: 플랫폼별 매출(rev_*)이 멀티모드 시너지 등 제품 단위 배수를 빠뜨려 Σplatform ≠ total이던 문제.
+    # 일별 플랫폼 구성비를 유지한 채 제품 매출에 맞춰 재배분 → Σrev_* == revenue_krw (기존 총액은 불변)
+    _ps = np.sum([np.asarray(v[:total_days], dtype=float) for v in plat_rev.values()], axis=0) if plat_rev else None
+    if _ps is not None:
+        _pr = np.asarray(product_rev[:total_days], dtype=float)
+        _k = np.divide(_pr, _ps, out=np.ones_like(_pr), where=_ps > 0)
+        plat_rev = {p: list(np.asarray(v[:total_days], dtype=float) * _k) for p, v in plat_rev.items()}
     monthly = []
     _n_blocks = total_days // 30
     # V14.2.1: 균등 블록(각 total_days/n일) — Σmonthly == total 유지하면서 마지막 달 가짜 스파이크 제거 (피드백: M36 45일 흡수 문제)

@@ -1,0 +1,1107 @@
+{
+ "datasets": {
+  "ds_baad1adc77": {
+   "dataset_id": "ds_baad1adc77",
+   "filename": "_GW__New_Projection_Newzoo_Law_Data_20261209.xlsx",
+   "sha256": "baad1adc77dc48f8b6ed27844efe4715bd36d8ed5ecc0dbc9249a95c39e8a6f6",
+   "source": "newzoo_workbook",
+   "status": "approved",
+   "registered_at": "2026-12-08T09:41:06",
+   "note": "",
+   "issues": [
+    {
+     "level": "warning",
+     "code": "mixed_market_scope",
+     "message": "COD HQ_MAU 'mau'에 시장 범위 ['37MKT', '6MKT'] 블록 공존 — 범위별로 분리 저장, 범위가 다른 값끼리 연산 금지",
+     "sheet": "COD HQ_MAU"
+    },
+    {
+     "level": "blocking",
+     "code": "duplicate_key_conflict",
+     "message": "COD HQ_Revenue 'ARPPU' 블록에 같은 월·플랫폼 키가 서로 다른 값으로 53건 중복 — 블록 제외",
+     "sheet": "COD HQ_Revenue",
+     "row": 337,
+     "n": 53
+    },
+    {
+     "level": "warning",
+     "code": "mixed_market_scope",
+     "message": "WARZONE_MAU 'mau_new'에 시장 범위 ['37MKT', '6MKT'] 블록 공존 — 범위별로 분리 저장, 범위가 다른 값끼리 연산 금지",
+     "sheet": "WARZONE_MAU"
+    },
+    {
+     "level": "warning",
+     "code": "mixed_market_scope",
+     "message": "APEX_MAU 'mau'에 시장 범위 ['37MKT', '6MKT'] 블록 공존 — 범위별로 분리 저장, 범위가 다른 값끼리 연산 금지",
+     "sheet": "APEX_MAU"
+    },
+    {
+     "level": "warning",
+     "code": "mixed_market_scope",
+     "message": "PUBG_MAU 'mau'에 시장 범위 ['37MKT', '6MKT'] 블록 공존 — 범위별로 분리 저장, 범위가 다른 값끼리 연산 금지",
+     "sheet": "PUBG_MAU"
+    },
+    {
+     "level": "warning",
+     "code": "mixed_market_scope",
+     "message": "DELTA FORCE_MAU 'mau'에 시장 범위 ['37MKT', '6MKT'] 블록 공존 — 범위별로 분리 저장, 범위가 다른 값끼리 연산 금지",
+     "sheet": "DELTA FORCE_MAU"
+    },
+    {
+     "level": "blocking",
+     "code": "overlap_base_title_unverified",
+     "message": "Overlap 시트의 기준 게임이 블록 순서로만 추정됨 — 공식 패널에 사용하지 않음",
+     "sheet": "Overlap"
+    },
+    {
+     "level": "info",
+     "code": "series_end",
+     "message": "Apex Legends (newzoo) 관측 마지막 월 2026-11 — 마지막 연차는 불완전 연차로 표시",
+     "game": "Apex Legends"
+    },
+    {
+     "level": "info",
+     "code": "series_end",
+     "message": "Call of Duty HQ (newzoo) 관측 마지막 월 2026-11 — 마지막 연차는 불완전 연차로 표시",
+     "game": "Call of Duty HQ"
+    },
+    {
+     "level": "info",
+     "code": "series_end",
+     "message": "Call of Duty: Modern Warfare/Warzone (newzoo) 관측 마지막 월 2026-11 — 마지막 연차는 불완전 연차로 표시",
+     "game": "Call of Duty: Modern Warfare/Warzone"
+    },
+    {
+     "level": "info",
+     "code": "series_end",
+     "message": "Delta Force (newzoo) 관측 마지막 월 2026-10 — 마지막 연차는 불완전 연차로 표시",
+     "game": "Delta Force"
+    },
+    {
+     "level": "info",
+     "code": "series_end",
+     "message": "PUBG: BATTLEGROUNDS (newzoo) 관측 마지막 월 2026-11 — 마지막 연차는 불완전 연차로 표시",
+     "game": "PUBG: BATTLEGROUNDS"
+    },
+    {
+     "level": "warning",
+     "code": "coverage_starts_after_launch",
+     "message": "Call of Duty: Modern Warfare/Warzone PC: 관측 시작 2020-04 > 출시 2020-03 — 출시 첫해 불완전",
+     "game": "Call of Duty: Modern Warfare/Warzone",
+     "platform": "PC"
+    },
+    {
+     "level": "warning",
+     "code": "coverage_starts_after_launch",
+     "message": "Call of Duty: Modern Warfare/Warzone Console: 관측 시작 2020-04 > 출시 2020-03 — 출시 첫해 불완전",
+     "game": "Call of Duty: Modern Warfare/Warzone",
+     "platform": "Console"
+    }
+   ],
+   "blocks": [
+    {
+     "sheet": "COD HQ_Retention",
+     "row": 0,
+     "metric": "retention",
+     "n": 97,
+     "status": "ok"
+    },
+    {
+     "sheet": "COD HQ_MAU",
+     "row": 0,
+     "metric": "mau",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 150,
+     "from": "2022-09",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "COD HQ_MAU",
+     "row": 153,
+     "metric": "mau_new",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 150,
+     "from": "2022-09",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "COD HQ_MAU",
+     "row": 306,
+     "metric": "mau_existing",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 150,
+     "from": "2022-09",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "COD HQ_MAU",
+     "row": 458,
+     "metric": "mau",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 150,
+     "from": "2022-09",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "COD HQ_Revenue",
+     "row": 0,
+     "metric": "revenue_total_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 166,
+     "from": "2021-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "COD HQ_Revenue",
+     "row": 169,
+     "metric": "arpu_monthly_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 166,
+     "from": "2021-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "COD HQ_Revenue",
+     "row": 337,
+     "metric": "arppu_monthly_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 334,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "conflict",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "COD HQ_Revenue",
+     "row": 673,
+     "metric": "payers_new_pct",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 192,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "WARZONE_MAU",
+     "row": 0,
+     "metric": "mau",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "WARZONE_MAU",
+     "row": 232,
+     "metric": "mau_new",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "WARZONE_MAU",
+     "row": 463,
+     "metric": "mau_new",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "WARZONE_MAU",
+     "row": 695,
+     "metric": "mau_existing",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "WARZONE_Revenue",
+     "row": 0,
+     "metric": "revenue_total_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 79,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "WARZONE_Revenue",
+     "row": 81,
+     "metric": "revenue_total_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 79,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "WARZONE_Revenue",
+     "row": 162,
+     "metric": "revenue_total_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 79,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "WARZONE_Revenue",
+     "row": 243,
+     "metric": "arppu_monthly_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 79,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "WARZONE_Retention",
+     "row": 0,
+     "metric": "retention",
+     "n": 77,
+     "status": "ok"
+    },
+    {
+     "sheet": "APEX_MAU",
+     "row": 0,
+     "metric": "mau",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "APEX_MAU",
+     "row": 231,
+     "metric": "mau",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "APEX_MAU",
+     "row": 462,
+     "metric": "mau_new",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "APEX_MAU",
+     "row": 693,
+     "metric": "mau_existing",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "APEX_Revenue",
+     "row": 0,
+     "metric": "revenue_total_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 279,
+     "from": "2019-02",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "APEX_Revenue",
+     "row": 282,
+     "metric": "arpu_monthly_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "APEX_Revenue",
+     "row": 513,
+     "metric": "arppu_monthly_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 279,
+     "from": "2019-02",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "APEX_Revenue",
+     "row": 794,
+     "metric": "payers_new_pct",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 279,
+     "from": "2019-02",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "APEX_Retention",
+     "row": 0,
+     "metric": "retention",
+     "n": 64,
+     "status": "ok"
+    },
+    {
+     "sheet": "APEX_Retention",
+     "row": 67,
+     "metric": "retention",
+     "n": 72,
+     "status": "ok"
+    },
+    {
+     "sheet": "PUBG_MAU",
+     "row": 0,
+     "metric": "mau",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "PUBG_MAU",
+     "row": 231,
+     "metric": "mau_existing",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "PUBG_MAU",
+     "row": 462,
+     "metric": "mau_new",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "PUBG_MAU",
+     "row": 693,
+     "metric": "mau",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "PUBG_Revenue",
+     "row": 0,
+     "metric": "revenue_total_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 308,
+     "from": "2018-01",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "PUBG_Revenue",
+     "row": 310,
+     "metric": "arpu_monthly_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 229,
+     "from": "2020-04",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "PUBG_Revenue",
+     "row": 541,
+     "metric": "arppu_monthly_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 300,
+     "from": "2018-01",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "PUBG_Revenue",
+     "row": 844,
+     "metric": "payers_new_pct",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 308,
+     "from": "2018-01",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "PUBG_Retention",
+     "row": 0,
+     "metric": "retention",
+     "n": 66,
+     "status": "ok"
+    },
+    {
+     "sheet": "PUBG_Retention",
+     "row": 68,
+     "metric": "retention",
+     "n": 68,
+     "status": "ok"
+    },
+    {
+     "sheet": "DELTA FORCE_MAU",
+     "row": 0,
+     "metric": "mau",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 53,
+     "from": "2024-12",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "DELTA FORCE_MAU",
+     "row": 55,
+     "metric": "mau",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 53,
+     "from": "2024-12",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "DELTA FORCE_MAU",
+     "row": 110,
+     "metric": "mau_new",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 53,
+     "from": "2024-12",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "DELTA FORCE_MAU",
+     "row": 165,
+     "metric": "mau_existing",
+     "scope": "37MKT",
+     "markets_n": 37,
+     "n": 53,
+     "from": "2024-12",
+     "to": "2026-10",
+     "status": "ok",
+     "note": ""
+    },
+    {
+     "sheet": "DELTA FORCE_Revenue",
+     "row": 0,
+     "metric": "revenue_total_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 57,
+     "from": "2024-12",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "DELTA FORCE_Revenue",
+     "row": 59,
+     "metric": "arpu_monthly_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 57,
+     "from": "2024-12",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "DELTA FORCE_Revenue",
+     "row": 119,
+     "metric": "arppu_monthly_usd",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 57,
+     "from": "2024-12",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "DELTA FORCE_Revenue",
+     "row": 178,
+     "metric": "payers_new_pct",
+     "scope": "6MKT",
+     "markets_n": 6,
+     "n": 57,
+     "from": "2024-12",
+     "to": "2026-10",
+     "status": "ok",
+     "note": "Newzoo 매출 파일은 6개 시장 기준 (2025~26 스냅샷 Markets=6으로 확인)"
+    },
+    {
+     "sheet": "Overlap",
+     "row": 0,
+     "metric": "overlap_mau",
+     "n": 100,
+     "status": "quarantined"
+    },
+    {
+     "sheet": "Overlap",
+     "row": 103,
+     "metric": "overlap_mau",
+     "n": 129,
+     "status": "quarantined"
+    },
+    {
+     "sheet": "Overlap",
+     "row": 236,
+     "metric": "overlap_mau",
+     "n": 120,
+     "status": "quarantined"
+    }
+   ],
+   "staged_at": "2026-12-08T09:41:08",
+   "n_observations": 9231,
+   "validated_at": "2026-12-08T09:41:08",
+   "blocking_issues": 2,
+   "approved_in": [
+    "panel_v1"
+   ]
+  },
+  "ds_ee3f9e715d": {
+   "dataset_id": "ds_ee3f9e715d",
+   "filename": "_GW__New_Projection_Sensortower_Mobile_Law_Data_20261209_1.xlsx",
+   "sha256": "ee3f9e715dd4497d472655a39c6d343e279efea719f3ec8218b5da7d5ed2d155",
+   "source": "sensortower_workbook",
+   "status": "approved",
+   "registered_at": "2026-12-08T09:41:10",
+   "note": "",
+   "issues": [
+    {
+     "level": "info",
+     "code": "app_scope_rule",
+     "message": "PUBG MOBILE: LITE·FLASH는 별도 앱으로 저장 — 패널 산출 시 본편만 사용",
+     "sheet": "PUBGM Download"
+    },
+    {
+     "level": "info",
+     "code": "app_scope_rule",
+     "message": "PUBG MOBILE: LITE·FLASH는 별도 앱으로 저장 — 패널 산출 시 본편만 사용",
+     "sheet": "PUBGM Download_India"
+    },
+    {
+     "level": "warning",
+     "code": "retention_definition_unverified",
+     "message": "PUBGM Revenue: 월별 표에 포함된 리텐션(D1/W1/M1)은 코호트 정의 미확인 — 패널 리텐션에 사용하지 않음",
+     "sheet": "PUBGM Revenue"
+    },
+    {
+     "level": "info",
+     "code": "app_scope_rule",
+     "message": "PUBG MOBILE: LITE·FLASH는 별도 앱으로 저장 — 패널 산출 시 본편만 사용",
+     "sheet": "PUBGM Revenue"
+    },
+    {
+     "level": "info",
+     "code": "dau_derived",
+     "message": "COD MOBILE_Revenue: DAU 열이 없어 매출÷ARPDAU로 역산 (Derived 등급)",
+     "sheet": "COD MOBILE_Revenue"
+    },
+    {
+     "level": "info",
+     "code": "retention_not_yet_observed",
+     "message": "Deltaforce Download: 관측 기간이 끝나지 않은 리텐션 21칸 — 0이 아니라 '미관측'으로 저장, 계산 제외",
+     "sheet": "Deltaforce Download"
+    },
+    {
+     "level": "warning",
+     "code": "retention_includes_cn",
+     "message": "Deltaforce Download: 리텐션이 중국 포함 전체 국가 기준 — Global ex-CN 기본값으로 자동 채택 금지",
+     "sheet": "Deltaforce Download"
+    },
+    {
+     "level": "info",
+     "code": "dau_derived",
+     "message": "Deltaforce Revenue: DAU 열이 없어 매출÷ARPDAU로 역산 (Derived 등급)",
+     "sheet": "Deltaforce Revenue"
+    },
+    {
+     "level": "info",
+     "code": "revenue_definition",
+     "message": "Sensor Tower 매출 = 스토어 Gross (2026-12-08 사용자 확인). 외부 결제 미포함"
+    },
+    {
+     "level": "info",
+     "code": "series_end",
+     "message": "Call of Duty: Mobile (sensortower) 관측 마지막 월 2026-12 — 마지막 연차는 불완전 연차로 표시",
+     "game": "Call of Duty: Mobile"
+    },
+    {
+     "level": "info",
+     "code": "series_end",
+     "message": "Delta Force (sensortower) 관측 마지막 월 2026-11 — 마지막 연차는 불완전 연차로 표시",
+     "game": "Delta Force"
+    },
+    {
+     "level": "info",
+     "code": "series_end",
+     "message": "PUBG MOBILE (sensortower) 관측 마지막 월 2026-12 — 마지막 연차는 불완전 연차로 표시",
+     "game": "PUBG MOBILE"
+    },
+    {
+     "level": "warning",
+     "code": "coverage_starts_after_launch",
+     "message": "Call of Duty: Mobile Mobile: 관측 시작 2020-04 > 출시 2019-10 — 출시 첫해 불완전",
+     "game": "Call of Duty: Mobile",
+     "platform": "Mobile"
+    }
+   ],
+   "blocks": [
+    {
+     "sheet": "PUBGM Download",
+     "col": 1,
+     "metric": "downloads,dau",
+     "granularity": "Day",
+     "scope_meta": "US, Australia, Canada, +8 other Countries/Regions",
+     "n": 73230,
+     "from": "2020-04-01",
+     "to": "2026-12-06",
+     "status": "ok"
+    },
+    {
+     "sheet": "PUBGM Download_India",
+     "col": 1,
+     "metric": "downloads,dau,revenue_usd",
+     "granularity": "Day",
+     "scope_meta": "India",
+     "n": 9609,
+     "from": "2018-03-01",
+     "to": "2026-12-06",
+     "status": "ok"
+    },
+    {
+     "sheet": "PUBGM Revenue",
+     "col": 1,
+     "metric": "dau,revenue_usd",
+     "granularity": "Month",
+     "scope_meta": "US, Germany, United Kingdom, +3 other Countries/Regions(미국, 영국, 독일, 프랑스, 스페인, 이탈리아)",
+     "n": 424,
+     "from": "2018-03-01",
+     "to": "2026-12-01",
+     "status": "ok"
+    },
+    {
+     "sheet": "COD MOBILE_Download",
+     "col": 1,
+     "metric": "downloads,dau",
+     "granularity": "Day",
+     "scope_meta": "US, Australia, Canada, +109 other Countries/Regions",
+     "n": 243898,
+     "from": "2020-04-01",
+     "to": "2026-12-06",
+     "status": "ok"
+    },
+    {
+     "sheet": "COD MOBILE_Download",
+     "col": 10,
+     "metric": "downloads,dau",
+     "granularity": "Day",
+     "scope_meta": "US, Australia, Canada, +8 other Countries/Regions",
+     "n": 77576,
+     "from": "2020-04-01",
+     "to": "2026-12-06",
+     "status": "ok"
+    },
+    {
+     "sheet": "COD MOBILE_Download",
+     "col": 19,
+     "metric": "dau",
+     "granularity": "Month",
+     "scope_meta": "US, Australia, Canada, +109 other Countries/Regions",
+     "n": 19343,
+     "from": "2020-04-01",
+     "to": "2026-12-01",
+     "status": "ok"
+    },
+    {
+     "sheet": "COD MOBILE_Revenue",
+     "col": 1,
+     "metric": "dau,revenue_usd",
+     "granularity": "Day",
+     "scope_meta": "US, Australia, Canada, +8 other Countries/Regions",
+     "n": 78112,
+     "from": "2020-04-01",
+     "to": "2026-12-06",
+     "status": "ok"
+    },
+    {
+     "sheet": "Deltaforce Download",
+     "col": 1,
+     "metric": "downloads,dau",
+     "granularity": "Day",
+     "scope_meta": "US, Australia, Canada, +109 other Countries/Regions",
+     "n": 190054,
+     "from": "2024-12-01",
+     "to": "2026-11-29",
+     "status": "ok"
+    },
+    {
+     "sheet": "Deltaforce Download",
+     "col": 11,
+     "metric": "retention",
+     "n": 24,
+     "status": "ok",
+     "scope": "ALL_WITH_CN"
+    },
+    {
+     "sheet": "Deltaforce Revenue",
+     "col": 1,
+     "metric": "dau,revenue_usd",
+     "granularity": "Day",
+     "scope_meta": "US, Australia, Canada, +109 other Countries/Regions",
+     "n": 236196,
+     "from": "2024-12-01",
+     "to": "2026-11-29",
+     "status": "ok"
+    }
+   ],
+   "staged_at": "2026-12-08T09:42:06",
+   "n_observations": 53417,
+   "validated_at": "2026-12-08T09:42:06",
+   "blocking_issues": 0,
+   "approved_in": [
+    "panel_v1"
+   ]
+  },
+  "ds_fc98d206c8": {
+   "dataset_id": "ds_fc98d206c8",
+   "filename": "Game_Engagement_-_table_2025-10-01.xlsx",
+   "sha256": "fc98d206c8fa41130b4d03bc837bfbf54db58c89376ff1e5656c734ac158fcd7",
+   "source": "newzoo_engagement_snapshot",
+   "status": "approved",
+   "registered_at": "2026-12-08T09:42:06",
+   "note": "",
+   "issues": [],
+   "blocks": [
+    {
+     "sheet": "table",
+     "metric": "engagement_snapshot",
+     "n": 272,
+     "status": "ok"
+    }
+   ],
+   "staged_at": "2026-12-08T09:42:06",
+   "n_observations": 609,
+   "validated_at": "2026-12-08T09:42:06",
+   "blocking_issues": 0,
+   "approved_in": [
+    "panel_v1"
+   ]
+  },
+  "ds_402570ffa5": {
+   "dataset_id": "ds_402570ffa5",
+   "filename": "Game_Engagement_-_table_2025-11-01.xlsx",
+   "sha256": "402570ffa5b0d5665955fa2b644f8e3461a1d7cfd382dbd0677a8387d79a35e9",
+   "source": "newzoo_engagement_snapshot",
+   "status": "approved",
+   "registered_at": "2026-12-08T09:42:06",
+   "note": "",
+   "issues": [],
+   "blocks": [
+    {
+     "sheet": "table",
+     "metric": "engagement_snapshot",
+     "n": 275,
+     "status": "ok"
+    }
+   ],
+   "staged_at": "2026-12-08T09:42:06",
+   "n_observations": 613,
+   "validated_at": "2026-12-08T09:42:06",
+   "blocking_issues": 0,
+   "approved_in": [
+    "panel_v1"
+   ]
+  },
+  "ds_0deb7b4fd0": {
+   "dataset_id": "ds_0deb7b4fd0",
+   "filename": "Game_Engagement_-_table_2025-12-01__2_.xlsx",
+   "sha256": "0deb7b4fd02db3adbbeeaafe75a39befe0713bfc4471dadbbb2f814179ed9a8d",
+   "source": "newzoo_engagement_snapshot",
+   "status": "approved",
+   "registered_at": "2026-12-08T09:42:07",
+   "note": "",
+   "issues": [],
+   "blocks": [
+    {
+     "sheet": "table",
+     "metric": "engagement_snapshot",
+     "n": 282,
+     "status": "ok"
+    }
+   ],
+   "staged_at": "2026-12-08T09:42:07",
+   "n_observations": 626,
+   "validated_at": "2026-12-08T09:42:07",
+   "blocking_issues": 0,
+   "approved_in": [
+    "panel_v1"
+   ]
+  },
+  "ds_02fb80933c": {
+   "dataset_id": "ds_02fb80933c",
+   "filename": "Game_Engagement_-_table_2026-01-01.xlsx",
+   "sha256": "02fb80933cef9599340e7cc48d782dc7d6d30e5d05ca065739955d6cc8d62a12",
+   "source": "newzoo_engagement_snapshot",
+   "status": "approved",
+   "registered_at": "2026-12-08T09:42:07",
+   "note": "",
+   "issues": [],
+   "blocks": [
+    {
+     "sheet": "table",
+     "metric": "engagement_snapshot",
+     "n": 494,
+     "status": "ok"
+    }
+   ],
+   "staged_at": "2026-12-08T09:42:07",
+   "n_observations": 964,
+   "validated_at": "2026-12-08T09:42:07",
+   "blocking_issues": 0,
+   "approved_in": [
+    "panel_v1"
+   ]
+  },
+  "ds_cd8bd64da2": {
+   "dataset_id": "ds_cd8bd64da2",
+   "filename": "Game_Engagement_-_table_2026-02-01__1_.xlsx",
+   "sha256": "cd8bd64da2f9ec7856645ed52b8f0458b010267dfb44c00eac01f4089c9fb8d1",
+   "source": "newzoo_engagement_snapshot",
+   "status": "approved",
+   "registered_at": "2026-12-08T09:42:07",
+   "note": "",
+   "issues": [],
+   "blocks": [
+    {
+     "sheet": "table",
+     "metric": "engagement_snapshot",
+     "n": 484,
+     "status": "ok"
+    }
+   ],
+   "staged_at": "2026-12-08T09:42:08",
+   "n_observations": 880,
+   "validated_at": "2026-12-08T09:42:08",
+   "blocking_issues": 0,
+   "approved_in": [
+    "panel_v1"
+   ]
+  },
+  "ds_50e3b2571d": {
+   "dataset_id": "ds_50e3b2571d",
+   "filename": "Game_Engagement_-_table_2026-03-01.xlsx",
+   "sha256": "50e3b2571dcfd6ed7dd3d5791170b6724beb6ab84d7f0d71a753ad5c81ae9b18",
+   "source": "newzoo_engagement_snapshot",
+   "status": "approved",
+   "registered_at": "2026-12-08T09:42:08",
+   "note": "",
+   "issues": [],
+   "blocks": [
+    {
+     "sheet": "table",
+     "metric": "engagement_snapshot",
+     "n": 3755,
+     "status": "ok"
+    }
+   ],
+   "staged_at": "2026-12-08T09:42:09",
+   "n_observations": 6898,
+   "validated_at": "2026-12-08T09:42:09",
+   "blocking_issues": 0,
+   "approved_in": [
+    "panel_v1"
+   ]
+  },
+  "ds_3f1891bb08": {
+   "dataset_id": "ds_3f1891bb08",
+   "filename": "Game_Engagement_-_table_2026-05-01.xlsx",
+   "sha256": "3f1891bb08d5b32dce9f4a935989d8c825d19acdf74b87d25cac92eecb91c228",
+   "source": "newzoo_engagement_snapshot",
+   "status": "approved",
+   "registered_at": "2026-12-08T09:42:10",
+   "note": "",
+   "issues": [],
+   "blocks": [
+    {
+     "sheet": "table",
+     "metric": "engagement_snapshot",
+     "n": 3755,
+     "status": "ok"
+    }
+   ],
+   "staged_at": "2026-12-08T09:42:11",
+   "n_observations": 6746,
+   "validated_at": "2026-12-08T09:42:11",
+   "blocking_issues": 0,
+   "approved_in": [
+    "panel_v1"
+   ]
+  },
+  "ds_514eba546d": {
+   "dataset_id": "ds_514eba546d",
+   "filename": "Game_Engagement_-_table_2026-06-01.xlsx",
+   "sha256": "514eba546dc36adbf3871699b2351ffef952e1fbf57b0b753f8e7ef1bf0dadd9",
+   "source": "newzoo_engagement_snapshot",
+   "status": "approved",
+   "registered_at": "2026-12-08T09:42:11",
+   "note": "",
+   "issues": [],
+   "blocks": [
+    {
+     "sheet": "table",
+     "metric": "engagement_snapshot",
+     "n": 3743,
+     "status": "ok"
+    }
+   ],
+   "staged_at": "2026-12-08T09:42:12",
+   "n_observations": 6792,
+   "validated_at": "2026-12-08T09:42:12",
+   "blocking_issues": 0,
+   "approved_in": [
+    "panel_v1"
+   ]
+  },
+  "ds_bf03080c6d": {
+   "dataset_id": "ds_bf03080c6d",
+   "filename": "Game_Engagement_-_table_2026-07-01.xlsx",
+   "sha256": "bf03080c6d6599b3dca97b1fbd3d9e2ecfe82a47339c420244036e94c4afdd2a",
+   "source": "newzoo_engagement_snapshot",
+   "status": "approved",
+   "registered_at": "2026-12-08T09:42:13",
+   "note": "",
+   "issues": [],
+   "blocks": [
+    {
+     "sheet": "table",
+     "metric": "engagement_snapshot",
+     "n": 458,
+     "status": "ok"
+    }
+   ],
+   "staged_at": "2026-12-08T09:42:13",
+   "n_observations": 914,
+   "validated_at": "2026-12-08T09:42:13",
+   "blocking_issues": 0,
+   "approved_in": [
+    "panel_v1"
+   ]
+  }
+ },
+ "panels": [
+  {
+   "version": "panel_v1",
+   "datasets": [
+    "ds_baad1adc77",
+    "ds_ee3f9e715d",
+    "ds_fc98d206c8",
+    "ds_402570ffa5",
+    "ds_0deb7b4fd0",
+    "ds_02fb80933c",
+    "ds_cd8bd64da2",
+    "ds_50e3b2571d",
+    "ds_3f1891bb08",
+    "ds_514eba546d",
+    "ds_bf03080c6d"
+   ],
+   "approved_at": "2026-12-08T09:42:15",
+   "approver": "Kyle",
+   "note": "V15.0 초기 패널 — Newzoo·Sensor Tower 2026-12-09 원본, Newzoo 이용 지표 스냅샷 9종"
+  }
+ ],
+ "current_panel": "panel_v1"
+}

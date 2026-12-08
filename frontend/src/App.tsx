@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import InputPanel from './components/InputPanel';
 import ProductTimelinePanel from './components/ProductTimelinePanel';
+import UnifiedSetup from './components/UnifiedSetup';
+import type { UnifiedProfile } from './components/UnifiedSetup';
 import ResultsPanel from './components/ResultsPanel';
 import type { 
   ProjectionInput, 
@@ -33,6 +35,12 @@ function App() {
   const [results, setResults] = useState<ProjectionResult | null>(null);
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [mainView, setMainView] = useState<'component' | 'product3y'>('component');
+  // V15: 통합 화면 — 플랫폼 1개 + 12개월이면 기존 Single Wave 엔진, 그 외는 기존 Launch 엔진
+  const [unified, setUnified] = useState<UnifiedProfile | null>(null);
+  useEffect(() => {
+    if (!unified) return;
+    setMainView(unified.platforms.length === 1 && unified.horizon === 12 ? 'component' : 'product3y');
+  }, [unified?.platforms.length, unified?.horizon]);  // eslint-disable-line
   const [productSeed, setProductSeed] = useState<any>(null);
   const [expandedSections, setExpandedSections] = useState({
     overview: true,
@@ -240,35 +248,14 @@ function App() {
         )}
 
         {/* Input Panel */}
-        {/* V13.7: Main View Switcher (기존 컨셉 무변경 — 추가만) */}
-        <div className="flex gap-2 mb-4 print:hidden">
-          <button onClick={() => setMainView('component')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium ${mainView === 'component' ? 'bg-blue-600 text-white' : 'bg-white border text-gray-600'}`}>
-            📊 Single Wave (Quick Projection)
-          </button>
-          <button onClick={() => setMainView('product3y')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium ${mainView === 'product3y' ? 'bg-indigo-600 text-white' : 'bg-white border text-gray-600'}`}>
-            🌊 Launch Projection (GW 공식 · 장기 사업성)
-          </button>
+        {/* V15: 통합 화면 공통 단계 01~04 (기존 Single Wave / Launch 탭 구분 제거) */}
+        <div className="mb-6 print:hidden">
+          <UnifiedSetup onChange={setUnified} />
         </div>
-
-        {mainView === 'component' && results && (
-          <div className="mb-3 print:hidden">
-            <button onClick={() => { setProductSeed({ ...((results as any).input || {}), __seedId: Date.now() }); setMainView('product3y'); }}
-              className="px-4 py-2 bg-violet-600 text-white rounded-lg text-sm hover:bg-violet-700 shadow-sm">
-              🌊 이 가정으로 Launch Projection 생성 →
-            </button>
-            <span className="text-xs text-gray-400 ml-2">출시일·BM·D1·UA/CPA를 PC Wave 초기값으로 전달합니다</span>
-          </div>
-        )}
-        {mainView === 'component' && (
-          <div className="mb-4 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-gray-600 print:hidden">
-            <b>Single Wave Projection</b> — 단일 런칭/단일 플랫폼의 초기 성과를 빠르게 추정하는 Quick Estimator입니다.
-            순차 출시(PC→Mobile→Console), 사전등록 Reservoir, Hurdle Coverage, C레벨 보고용 장기 사업성 검토는
-            <button onClick={() => setMainView('product3y')} className="text-indigo-600 font-semibold mx-1 underline">Launch Projection</button>을 사용하세요.
-          </div>
-        )}
-        {mainView === 'product3y' && <ProductTimelinePanel games={games} seed={productSeed} />}
+        <div className="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wide mb-3 print:hidden">
+          <span className="h-px flex-1 bg-gray-200" />05~07 상세 입력 — {mainView === 'component' ? '단일 플랫폼 (마케팅·리텐션·매출·고급 옵션)' : '멀티플랫폼·장기 (출시 스케줄·마케팅·멀티모드·크로스 프로그레션·비용)'}<span className="h-px flex-1 bg-gray-200" />
+        </div>
+        {mainView === 'product3y' && <ProductTimelinePanel games={games} seed={productSeed} unified={unified} />}
 
         <div className={`bg-white rounded-xl shadow-sm border border-gray-200 mb-6 print:hidden ${mainView !== 'component' ? 'hidden' : ''}`}>
           <div className="p-6">
@@ -282,6 +269,7 @@ function App() {
                 games={games}
                 input={input}
                 setInput={setInput}
+                unified={unified}
               />
             )}
 

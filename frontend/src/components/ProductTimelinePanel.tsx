@@ -1,6 +1,8 @@
 // V14.0.2: Product 3Y Timeline — 단일 Wave와 동일한 레이어형 UI + 가이드
 // #2 레이어 입력 / #3 가이드 / #4 지역 2모드 / #7 V14토글 제거 / #8 Hurdle 숨김(백엔드 유지)
 import { useState, useEffect, useRef } from 'react';
+import { bmToLegacy, legacyGenre, selectedD1 } from './UnifiedSetup';
+import type { UnifiedProfile } from './UnifiedSetup';
 import axios from 'axios';
 import {
   LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, Legend,
@@ -70,7 +72,14 @@ const Layer = ({ no, title, children }: { no: string; title: string; children: a
   </div>
 );
 
-export default function ProductTimelinePanel({ games, seed }: { games: any; seed?: any }) {
+const DEFAULT_WAVES = [
+  { wave_id: 'pc_launch', platform: 'PC', offset_months: 0, ua_budget: 120, brand_budget: 80, target_cpa: 7500, prereg_users: 250, activation: 40 },
+  { wave_id: 'mobile_global', platform: 'Mobile', offset_months: 6, ua_budget: 150, brand_budget: 100, target_cpa: 4000, prereg_users: 200, activation: 40 },
+  { wave_id: 'console_global', platform: 'Console', offset_months: 12, ua_budget: 30, brand_budget: 20, target_cpa: 9000, prereg_users: 50, activation: 40 },
+];
+const UNI_TO_CUSTOM: Record<string, string> = { NA: 'NA', WEU: 'EU', LATAM: 'SA', KR: 'KR', JP: 'JP', CN: 'CN', SEA: 'SEA' };
+
+export default function ProductTimelinePanel({ games, seed, unified }: { games: any; seed?: any; unified?: UnifiedProfile | null }) {
   const [waves, setWaves] = useState([
     { wave_id: 'pc_launch', platform: 'PC', offset_months: 0, ua_budget: 120, brand_budget: 80, target_cpa: 7500, prereg_users: 250, activation: 40 },
     { wave_id: 'mobile_global', platform: 'Mobile', offset_months: 6, ua_budget: 150, brand_budget: 100, target_cpa: 4000, prereg_users: 200, activation: 40 },
@@ -98,6 +107,32 @@ export default function ProductTimelinePanel({ games, seed }: { games: any; seed
   const [showTerms, setShowTerms] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [health, setHealth] = useState<any>(null);
+  const [validation, setValidation] = useState<any>(null);
+  const [meta, setMeta] = useState<any>(null);
+  const [tierRuns, setTierRuns] = useState<any>(null);
+  // V15: 통합 화면 공통 단계 → 이 화면의 입력 상태로 반영 (계산식 불변)
+  const waveMemo = useRef<Record<string, any>>({});
+  useEffect(() => { waves.forEach(w => { waveMemo.current[w.platform] = w; }); }, [waves]);
+  const appliedU = useRef('');
+  useEffect(() => {
+    if (!unified) return;
+    const key = JSON.stringify([unified.horizon, unified.genreMajor, unified.subGenres, unified.bmAccess, unified.bmItems, unified.regionPreset,
+      unified.regions, unified.platforms, unified.d1Applied, selectedD1(unified)]);
+    if (appliedU.current === key) return;
+    appliedU.current = key;
+    setHorizon(Math.max(1, Math.round(unified.horizon / 12)));
+    setGenre(legacyGenre(unified));
+    setBmUi(bmToLegacy(unified.bmAccess, unified.bmItems).bm_ui);
+    if (unified.regionPreset === 'global_ex_cn') setRegionMode('global_ex_cn');
+    else { setRegionMode('custom'); setCustomRegions(Array.from(new Set(unified.regions.map(r => UNI_TO_CUSTOM[r]).filter(Boolean)))); }
+    const first = unified.platforms[0]?.offset || 0;
+    setWaves(unified.platforms.map((p, i) => {
+      const w = waveMemo.current[p.platform] || DEFAULT_WAVES.find(d => d.platform === p.platform)!;
+      return { ...w, offset_months: i === 0 ? 0 : Math.max(0, p.offset - first) };
+    }));
+    const d1 = selectedD1(unified);
+    if (unified.d1Applied && d1) setTargetD1(Math.round(d1 * 1000) / 10);
+  }, [unified]);  // eslint-disable-line
   const appliedSeed = useRef<any>(null);
   useEffect(() => {
     if (!seed || appliedSeed.current === seed.__seedId) return;
@@ -160,11 +195,38 @@ export default function ProductTimelinePanel({ games, seed }: { games: any; seed
     setRunning(true); setErr(''); setOfficial(null);
     try {
       const pay = buildPayload();
-      const r = await axios.post(`${API_URL}/projection/product-3y`, pay, { timeout: 300000 });
-      setRes(r.data);
-      axios.post(`${API_URL}/projection/product-3y/official-scenarios`, pay, { timeout: 600000 })
-        .then(o => setOfficial(o.data))
-        .catch(() => { /* 비차단 — Worst/Best 표만 생략 */ });
+      if (unified) {
+        // V15: 통합 실행 — 같은 엔진 입력을 오케스트레이터로 전달 (결과 동일) + 벤치마크 검증 + 버전 기록
+        setValidation(null); setTierRuns(null);
+        const bg: Record<string, string> = {};
+        Object.entries(unified.rec?.platforms || {}).forEach(([k, v]: any) => { if (v.selected_game) bg[k] = v.selected_game; });
+        const o = await axios.post(`${API_URL}/v15/projection`, {
+          launch_payload: pay, platforms: pay.waves, horizon_months: horizon * 12,
+          scenario: { tier: unified.tier, benchmark_games: bg },
+          input_provenance: { target_d1: unified.d1Applied && selectedD1(unified) ? 'recommended (☆)' : 'manual', tier: unified.tier },
+        }, { timeout: 300000 });
+        setRes(o.data.result); setValidation(o.data.validation); setMeta(o.data.meta);
+        const td = unified.rec?.platforms?.[unified.platforms[0]?.platform]?.tier_d1;
+        if (td) {
+          (async () => {
+            const runs: any = {};
+            for (const t of ['worst', 'normal', 'best']) {
+              const d = td[t]?.d1; if (!d) continue;
+              try {
+                const rr = await axios.post(`${API_URL}/projection/product-3y`, { ...pay, target_d1: d, light: true, enable_bridge: false }, { timeout: 300000 });
+                runs[t] = { game: td[t].game, d1: d, total: rr.data.total, annual: rr.data.annual_summary };
+              } catch { /* 비차단 */ }
+            }
+            setTierRuns(runs);
+          })();
+        }
+      } else {
+        const r = await axios.post(`${API_URL}/projection/product-3y`, pay, { timeout: 300000 });
+        setRes(r.data);
+        axios.post(`${API_URL}/projection/product-3y/official-scenarios`, pay, { timeout: 600000 })
+          .then(o => setOfficial(o.data))
+          .catch(() => { /* 비차단 — Worst/Best 표만 생략 */ });
+      }
     } catch (e: any) {
       const detail = e?.response?.data?.detail || String(e);
       setErr(`${detail} — 결과가 계속 안 나오면 /api/health 로 백엔드 모듈 배포 상태를 확인하세요 (backend 폴더 전체 배포 필요)`);
@@ -217,6 +279,10 @@ export default function ProductTimelinePanel({ games, seed }: { games: any; seed
             <label className="block">앵커 출시일 (PC)
               <input type="date" value={anchor} onChange={e => setAnchor(e.target.value)} className="mt-1 w-full border rounded px-2 py-1.5" />
             </label>
+            {unified ? (
+              <div className="md:col-span-3 text-xs bg-indigo-50 border border-indigo-200 rounded p-2 text-indigo-800">
+                분석 기간 <b>{unified.horizon}개월</b> · 장르 프리셋 <b>{genre}</b> · BM <b>{bmUi}</b> — 상단 01~03단계 선택값이 적용됩니다.
+              </div>) : <>
             <label className="block">Projection Horizon
               <select value={horizon} onChange={e => setHorizon(+e.target.value)} className="mt-1 w-full border rounded px-2 py-1.5">
                 <option value={3}>Launch 36M (출시 후 36개월)</option><option value={4}>Launch 48M (출시 전개기 + FCY 3Y)</option>
@@ -232,7 +298,7 @@ export default function ProductTimelinePanel({ games, seed }: { games: any; seed
                 {BM_OPTIONS.map(b => <option key={b.v} value={b.v}>{b.v}</option>)}
               </select>
               <p className="text-[10px] text-gray-400 mt-0.5">{BM_OPTIONS.find(b => b.v === bmUi)?.hint}</p>
-            </label>
+            </label></>}
           </div>
         </Layer>
 
@@ -297,7 +363,7 @@ export default function ProductTimelinePanel({ games, seed }: { games: any; seed
           </div>
         </Layer>
 
-        <Layer no="4" title="출시 지역">
+        {!unified && <Layer no="4" title="출시 지역">
           <Guide>
             <b>글로벌(중국 본토 제외)</b>은 표준 믹스(북미 30 / 유럽 20 / 한국 15 / 일본 10 / 동남아 20 / 기타 5%)를 적용합니다.
             <b> 리전 선택</b> 시 선택 지역에 균등 분배됩니다. 지역 계수는 과금(monetization)에만 적용되며,
@@ -324,7 +390,7 @@ export default function ProductTimelinePanel({ games, seed }: { games: any; seed
           <div className={`text-xs text-gray-400 transition-opacity ${regionMode === 'custom' ? 'opacity-30' : ''}`}>
             표준 믹스: 북미 30% · 유럽 20% · 한국 15% · 일본 10% · 동남아 20% · 기타 5%
           </div>
-        </Layer>
+        </Layer>}
 
         <Layer no="5" title="멀티모드 유저군 · 시너지 · 크로스 프로그레션">
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-[11px] text-amber-800">
@@ -403,7 +469,9 @@ export default function ProductTimelinePanel({ games, seed }: { games: any; seed
               <p className="text-3xl font-bold mt-1">{fmt억(official.headline.range_krw[0])} ~ {fmt억(official.headline.range_krw[1])}
                 <span className="text-lg font-medium ml-3 opacity-90">Planning Case {fmt억(official.headline.planning_case_krw)}</span></p>
             ) : (
-              <p className="text-3xl font-bold mt-1">{fmt억(res.total.gross_krw)} <span className="text-sm font-normal opacity-70">(Normal · Worst/Best 계산 중…)</span></p>
+              <p className="text-3xl font-bold mt-1">{fmt억(res.total.gross_krw)} <span className="text-sm font-normal opacity-70">{unified
+                ? `(D1 ${targetD1}% · ${unified.d1Applied && selectedD1(unified) ? '비교작 관측 D1 적용 ☆' : '직접 입력 D1'} · 시장 성과 등급: ${unified.tier})`
+                : '(Normal · Worst/Best 계산 중…)'}</span></p>
             )}
             <p className="text-xs mt-2 opacity-80">⚠ {res.conditional_notice?.disclaimer} · <u>카드를 클릭하면 상세가 열립니다</u></p>
           </div>
@@ -445,6 +513,22 @@ export default function ProductTimelinePanel({ games, seed }: { games: any; seed
 
           {/* ═══ 2단: Driver View ═══ */}
           <div className="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wide pt-2"><span className="h-px flex-1 bg-gray-200" />Driver View — 왜 이 숫자인지<span className="h-px flex-1 bg-gray-200" /></div>
+
+          {unified && tierRuns && Object.keys(tierRuns).length > 0 && (
+            <div className="bg-white rounded-xl border p-4">
+              <h4 className="font-semibold text-sm mb-1">🎯 시장 성과 등급별 D1 적용 시 (참고) <span className="text-[10px] text-gray-400 font-normal">등급별 비교작의 관측 D1만 바꾸고 나머지 사업 계획·과금 가정은 동일 — 과금 효율 미반영이라 등급 간 차이가 실제보다 작거나 치우쳐 보임</span></h4>
+              <table className="w-full text-sm">
+                <thead><tr className="bg-gray-50"><th className="p-2 text-left">등급</th><th>비교작</th><th>D1</th>{(tierRuns.best || tierRuns.normal || tierRuns.worst).annual.map((a: any) => <th key={a.year}>{a.year}</th>)}<th>합계</th></tr></thead>
+                <tbody>{(['worst', 'normal', 'best'] as const).filter(t => tierRuns[t]).map(t => (
+                  <tr key={t} className={`border-b text-center ${t === unified.tier ? 'bg-indigo-50 font-semibold' : ''}`}>
+                    <td className="p-2 text-left capitalize">{t}</td><td>{tierRuns[t].game}</td><td>{(tierRuns[t].d1 * 100).toFixed(1)}%</td>
+                    {tierRuns[t].annual.map((a: any) => <td key={a.year}>{fmt억(a.gross_revenue_krw)}</td>)}
+                    <td className="font-semibold">{fmt억(tierRuns[t].total.gross_krw)}</td>
+                  </tr>))}</tbody>
+              </table>
+              <p className="text-[10px] text-gray-400 mt-1">현재 엔진은 D1 입력 + 장르 커브 형태 파생 구조라 등급 차이는 D1 경로로만 반영됩니다. 과금 효율·장기 잔존의 등급 반영은 Phase 5 승인 후.</p>
+            </div>
+          )}
 
           {official && (
             <div className="bg-white rounded-xl border p-4">
@@ -573,6 +657,31 @@ export default function ProductTimelinePanel({ games, seed }: { games: any; seed
           {/* ═══ 3단: Audit View ═══ */}
           <div className="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wide pt-2"><span className="h-px flex-1 bg-gray-200" />Audit View — 검증<span className="h-px flex-1 bg-gray-200" /></div>
 
+          {validation && (
+            <div className="bg-white rounded-xl border p-4">
+              <h4 className="font-semibold text-sm mb-1">🧭 Benchmark Validation <span className="text-[10px] text-gray-400 font-normal">{validation.principle}</span></h4>
+              <table className="w-full text-xs">
+                <thead><tr className="bg-gray-50"><th className="p-1 text-left">플랫폼</th><th>비교작</th><th>GW 출시 후 12개월</th><th>비교작 12개월(6개 시장)</th><th>배율</th><th>GW 과금 효율</th><th>비교작 범위</th></tr></thead>
+                <tbody>{validation.rows.map((r: any) => (
+                  <tr key={r.platform} className="border-t text-center">
+                    <td className="p-1 text-left">{r.platform}</td><td>{r.benchmark_game || '—'}</td>
+                    <td>{fmt억(r.engine_y1_revenue_krw)}{!r.complete && <span className="text-amber-600"> (12개월 미만)</span>}</td>
+                    <td>{r.benchmark_y1_revenue_krw_6mkt ? fmt억(r.benchmark_y1_revenue_krw_6mkt) : '미관측'}</td>
+                    <td>{r.ratio_engine_vs_benchmark ? `${r.ratio_engine_vs_benchmark.toFixed(2)}x` : '—'}</td>
+                    <td>{r.engine_monthly_arpu_usd ? `월 ARPU $${r.engine_monthly_arpu_usd.toFixed(2)}` : r.engine_arpdau_krw ? `ARPDAU ₩${Math.round(r.engine_arpdau_krw)}` : '—'}</td>
+                    <td>{r.benchmark_monthly_arpu_usd_range ? `$${r.benchmark_monthly_arpu_usd_range[0].toFixed(2)}~$${r.benchmark_monthly_arpu_usd_range[1].toFixed(2)}`
+                      : r.benchmark_arpdau_krw_range ? `₩${Math.round(r.benchmark_arpdau_krw_range[0])}~₩${Math.round(r.benchmark_arpdau_krw_range[1])}` : '미확보'}</td>
+                  </tr>))}</tbody>
+              </table>
+              <p className="text-[10px] text-amber-700 mt-1">⚠ 엔진은 출시 지역 전체, 비교작은 6개 시장(미국·서유럽) 기준 — 배율은 규모 감각용이며 같은 범위 비교가 아닙니다. GW 월 ARPU는 이용 빈도 0.2975로 환산한 값입니다.</p>
+              {validation.platform_diagnostic && (
+                <p className="text-[11px] text-gray-600 mt-2">플랫폼 구조 진단 — 모바일/PC DAU 배율: GW <b>{validation.platform_diagnostic.engine_mobile_to_pc_dau?.toFixed(1)}배</b> vs Delta Force <b>{validation.platform_diagnostic.delta_force_6mkt_mobile_to_pc_dau?.toFixed(1) ?? '—'}배</b> ·
+                  DAU당 매출 배율: GW <b>{validation.platform_diagnostic.engine_mobile_to_pc_rev_per_dau?.toFixed(2)}</b> vs Delta Force <b>{validation.platform_diagnostic.delta_force_6mkt_mobile_to_pc_rev_per_dau?.toFixed(2) ?? '—'}</b>
+                  <span className="block text-[10px] text-gray-400">{validation.platform_diagnostic.note}</span></p>)}
+              {meta && <p className="text-[10px] text-gray-400 mt-2">입력 세트 {meta.input_set_id} · 패널 {meta.panel_version} · 엔진 {meta.engine_version} · D1 출처: {meta.input_provenance?.target_d1}</p>}
+            </div>
+          )}
+
           {res.confidence && (
             <div className="bg-white rounded-xl border p-4">
               <h4 className="font-semibold text-sm mb-1">🏷 근거 등급 (Confidence Badge) <span className="text-[10px] text-gray-400">{res.confidence.definition}</span></h4>
@@ -592,7 +701,7 @@ export default function ProductTimelinePanel({ games, seed }: { games: any; seed
       )}
       {/* Health badge */}
       <div className="text-[10px] text-gray-400 text-right">
-        {health?.status === 'ok' ? `Backend: OK · modules ${Object.keys(health.modules || {}).length}/6 · data ${Object.values(health.data_files || {}).filter(Boolean).length}/3`
+        {health?.status === 'ok' ? `Backend: OK · modules ${Object.values(health.modules || {}).filter((v: any) => v === 'loaded').length}/${Object.keys(health.modules || {}).length} · data ${Object.values(health.data_files || {}).filter(Boolean).length}/3`
           : health?.status === 'MODULE_MISSING' ? <span className="text-red-500">⚠ Backend warning: {Object.entries(health.modules || {}).filter(([, v]: any) => v !== 'loaded').map(([k]) => k).join(', ')} 미배포</span>
           : health?.status === 'unreachable' ? <span className="text-red-500">⚠ Backend 연결 불가 — /api/health 확인</span> : 'Backend 상태 확인 중…'}
       </div>

@@ -1,4 +1,62 @@
-# 🎮 Game KPI Projection Tool — V14.4.0
+# 🎮 Game KPI Projection Tool — V15.0.0
+
+> **V15.0 (Phase 0~3)** — 화면 통합 · 분류 체계 · Benchmark Data Manager · 데이터 기반 추천.
+> 기존 Single Wave / Launch 엔진의 계산식과 결과는 그대로 보존됩니다 (골든 스냅샷 회귀 테스트로 고정).
+
+## V15 사용자 가이드
+
+### 화면 구성 (탭 구분 없음)
+| 단계 | 내용 | 비고 |
+|---|---|---|
+| 01 게임 및 시장 정의 | 대분류 · 세부 장르(복수) · 시점 · 참고 태그 | 대분류·세부 장르만 벤치마크 검색 조건. 나머지는 참고 태그 |
+| 02 플랫폼 및 출시 전략 | PC/Mobile/Console(복수) · 출시 시점 · 분석 기간(12~60개월) · 출시 지역(11개, 프리셋 6종) | 플랫폼 1개 + 12개월 → 기존 Single Wave 엔진, 그 외 → 기존 Launch 엔진 |
+| 03 비즈니스 모델 | 접근 방식(F2P/B2P/구독) + 수익화 구성(복수) · ☆장르별 추천 | 비교작과 같은 BM이면 추가 배수 없음 |
+| 04 벤치마크 및 성과 시나리오 | Best/Normal/Worst · ☆추천값(출처·기간·범위·표본 수·근거 등급·패널 버전) · 비교작 수동 선택 | 미확보 지표는 빈칸 + 사유 |
+| 05~07 상세 입력 | 마케팅(사전등록·UA·CPA·Organic·Branding) · 제품/라이브(멀티모드·크로스 프로그레션·LiveOps) · 비용/BEP | 기존 화면 그대로 |
+| 결과 | KPI · Revenue · P&L · BEP · **Benchmark Validation** | 입력 세트·패널·엔진 버전 기록 |
+
+### Best / Normal / Worst의 새 정의
+- **비교작의 실제 시장 성과 등급**입니다. 같은 플랫폼·관측 범위·매출 정의에서 출시(또는 F2P 전환) 후 12개월 누적 매출로 나눕니다.
+- 등급이 정하는 것은 **유저당 지표**(리텐션·과금 효율·이용 빈도)입니다. 유저 규모는 05단계의 사업 계획이 정하고, 비교작 규모는 **검증선**으로만 씁니다.
+- 적격 표본이 8개 미만이면 백분위 대신 **게임 이름**으로 표시합니다. 한 등급의 지표는 같은 게임에서 가져옵니다.
+- 현재 엔진이 직접 받는 등급 지표는 **D1**뿐입니다. D1만 적용하면 과금 효율이 빠져 결과가 치우치므로 기본값은 "적용 안 함"이며, ☆ 추천값은 검증 참고로 씁니다 (과금 효율·장기 잔존 반영은 Phase 5).
+
+### Benchmark Data Manager
+Newzoo·Sensor Tower는 API 연동이 불가하므로 CSV/XLSX를 수동 등록합니다.
+`원본(Raw) → 정제(Staging) → 검증(Validated) → 승인(Approved) → 공식 반영(Projection)`
+- 원본은 수정 없이 보존(sha256). 미확인 데이터도 보관하되 **승인한 버전만** 공식 계산에 쓰입니다.
+- 자동 검증: 시장 범위 혼재(6개/37개 시장), 같은 월·플랫폼 중복 블록, 불완전 연차, 관측이 끝나지 않은 리텐션(0이 아닌 빈칸), 출시보다 늦은 관측 시작, 중국 포함 여부, 여러 표의 같은 지표 중복 합산 방지.
+- 새 데이터를 승인해도 이전 결과는 바뀌지 않습니다 (결과에 패널 버전 기록).
+- 지표 정의 주의: Newzoo `MAU - Returning`은 "기존 유저 전체"이며 휴면 복귀 유저가 아닙니다. Sensor Tower 매출은 스토어 Gross입니다.
+
+### V15에서 화면에서 뺀 항목 (계산 로직은 보존)
+품질 등급(중립 ×1.0 고정) · AI 유사도 추천(→ 04단계 데이터 기반 추천) · 2-Stage Retention 스위치 · 고급 옵션의 ARPPU 단위 중복 설정(입력란 옆 선택은 유지)
+
+### AI 모델
+`OPENAI_MODEL`(기본 `gpt-6.2-sol`), `OPENAI_REASONING_EFFORT`(기본 `medium`, `none` 미지원) 환경 변수로 설정합니다.
+AI는 해설·보고서만 담당하며 수치 계산에 관여하지 않습니다. API 실패 시에도 계산·엑셀 출력은 정상 동작합니다.
+
+### V15 API
+```
+GET  /api/v15/taxonomy                 분류 체계
+GET  /api/v15/benchmark/datasets       등록 데이터·패널 버전
+POST /api/v15/benchmark/upload         원본 등록 → 정제 → 검증
+POST /api/v15/benchmark/approve        승인 → 패널 버전 고정
+GET  /api/v15/benchmark/panel          승인된 패널
+POST /api/v15/benchmark/recommend      조건 매칭 · 성과 등급 · 추천값
+POST /api/v15/projection               통합 실행 (기존 엔진 호출 + 검증 + 버전 기록)
+```
+
+### 배포 체크 (V15 신규)
+- backend: `taxonomy.py`, `benchmark_manager.py`, `benchmark_panel.py`, `projection_orchestrator.py`
+- data: `data/benchmark/`(registry.json, panels/, staging/) — 원본(raw/)은 용량·라이선스 문제로 저장소에 올리지 말고 별도 보관
+- `GET /api/health` → `status: ok`, `benchmark_panel: panel_v1` 확인
+
+### 테스트
+`python -m pytest backend/tests -q` — Legacy Regression(골든 스냅샷) · UI Integration · Target Independence · Data Validation · Account Deduplication(2·3개 플랫폼, 동시 출시) · 플랫폼 매출 합계 일치 · 지표 단위 적격성 · 패널 버전 기록 · AI 분리
+
+---
+
 
 회귀분석 및 **내부 실측 데이터** 기반의 게임 KPI 예측 시뮬레이션 도구입니다.  
 단일 게임 365일 프로젝션부터 **순차출시 × 멀티모드 × 크로스프로그레션 3~4개년 제품 프로젝션**까지 지원합니다.
